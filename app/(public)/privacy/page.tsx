@@ -34,7 +34,7 @@ export default function PrivacyPage() {
         <article className="rounded-xl border border-white/70 bg-white/80 p-5">
           <h2 className="text-base font-semibold text-slate-900">1. Verantwortlicher</h2>
           <p className="mt-3">
-            Valerii Serputko, Gudrunstraße 134, 44319 Dortmund, Deutschland
+            Valerii Serputko, c/o Autorenglück #78304, Albert-Einstein-Straße 47, 02977 Hoyerswerda, Deutschland
           </p>
           <p className="mt-3">
             E-Mail:{" "}<a className="font-medium text-slate-900 underline underline-offset-2" href={`mailto:${contactEmail}`}>{contactEmail}</a>

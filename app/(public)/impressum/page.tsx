@@ -39,8 +39,9 @@ export default function ImpressumPage() {
             </p>
             <p>Valerii Serputko</p>
             <p className="mt-3 font-medium text-slate-900">Anschrift:</p>
-            <p>Gudrunstraße 134</p>
-            <p>44319 Dortmund</p>
+            <p>c/o Autorenglück #78304</p>
+            <p>Albert-Einstein-Straße 47</p>
+            <p>02977 Hoyerswerda</p>
             <p>Deutschland</p>
           </div>
         </article>
@@ -69,8 +70,9 @@ export default function ImpressumPage() {
           </h2>
           <div className="mt-3">
             <p>Valerii Serputko</p>
-            <p>Gudrunstraße 134</p>
-            <p>44319 Dortmund</p>
+            <p>c/o Autorenglück #78304</p>
+            <p>Albert-Einstein-Straße 47</p>
+            <p>02977 Hoyerswerda</p>
             <p>Deutschland</p>
           </div>
         </article>
