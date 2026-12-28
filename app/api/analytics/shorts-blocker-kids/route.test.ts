@@ -12,13 +12,16 @@ const payload = { events: [{
 const request = (
   body: unknown,
   origin = "https://www.shortsblockerkids.de",
-  init: RequestInit = {},
-) => new Request(init.url ?? "https://deutschmit.de/api/analytics/shorts-blocker-kids", {
-  method: "POST",
-  ...init,
-  headers: { Origin: origin, "Content-Type": "application/json", ...init.headers },
-  body: init.body ?? JSON.stringify(body),
-});
+  init: RequestInit & { url?: string } = {},
+) => {
+  const { url, ...requestInit } = init;
+  return new Request(url ?? "https://deutschmit.de/api/analytics/shorts-blocker-kids", {
+    method: "POST",
+    ...requestInit,
+    headers: { Origin: origin, "Content-Type": "application/json", ...requestInit.headers },
+    body: requestInit.body ?? JSON.stringify(body),
+  });
+};
 beforeEach(() => { vi.mocked(requestShortsService).mockReset(); });
 afterEach(() => { vi.unstubAllEnvs(); });
 it("rejects an unrelated origin before touching the collector", async () => {

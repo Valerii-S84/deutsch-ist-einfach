@@ -18,7 +18,7 @@ async function tempMigrationDir() {
 
 function sqlWithTransaction() {
   const tx = Object.assign(vi.fn((firstArg: unknown) => isTemplateCall(firstArg) ? undefined : firstArg), { unsafe: vi.fn() });
-  const sql = { begin: vi.fn(async (callback: (tx: typeof tx) => unknown) => callback(tx)) } as unknown as AnalyticsDatabase;
+  const sql = { begin: vi.fn(async (callback: (transaction: typeof tx) => unknown) => callback(tx)) } as unknown as AnalyticsDatabase;
   return { sql, tx };
 }
 

@@ -45,7 +45,7 @@ describe("analytics database maintenance helpers", () => {
     const tx = vi.fn((firstArg: unknown) => isTemplateCall(firstArg) ? [{ event_id: first.event_id }] : { rows: firstArg });
     const sql = Object.assign(vi.fn(), {
       json: vi.fn((value: unknown) => ({ serialized: value })),
-      begin: vi.fn(async (callback: (tx: typeof tx) => unknown) => callback(tx)),
+      begin: vi.fn(async (callback: (transaction: typeof tx) => unknown) => callback(tx)),
     }) as unknown as AnalyticsDatabase;
 
     await expect(insertEvents(sql, [first, second], "browser")).resolves.toEqual({ accepted: 2, inserted: 1, duplicates: 1 });
@@ -68,11 +68,12 @@ describe("analytics database maintenance helpers", () => {
   });
 
   it("deletes a visitor only for the analytics product", async () => {
-    const sql = vi.fn().mockResolvedValueOnce({ count: 4 }) as unknown as AnalyticsDatabase;
+    const sqlMock = vi.fn().mockResolvedValueOnce({ count: 4 });
+    const sql = sqlMock as unknown as AnalyticsDatabase;
 
     await expect(deleteVisitor(sql, "quiz-arena", TEST_VISITOR)).rejects.toThrow("invalid_product");
     await expect(deleteVisitor(sql, ANALYTICS_PRODUCT, TEST_VISITOR.toUpperCase())).resolves.toEqual({ deleted: 4 });
-    expect(vi.mocked(sql).mock.calls[0][1]).toBe(ANALYTICS_PRODUCT);
-    expect(vi.mocked(sql).mock.calls[0][2]).toBe(TEST_VISITOR.toLowerCase());
+    expect(sqlMock.mock.calls[0][1]).toBe(ANALYTICS_PRODUCT);
+    expect(sqlMock.mock.calls[0][2]).toBe(TEST_VISITOR.toLowerCase());
   });
 });

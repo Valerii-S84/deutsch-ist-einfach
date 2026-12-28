@@ -41,7 +41,7 @@ function jsonPost(path: string, body: unknown) {
 function fakeSql(responses: unknown[]) {
   const tx = vi.fn((firstArg: unknown) => isTemplateCall(firstArg) ? responses.shift() : { rows: firstArg });
   const sql = { begin: vi.fn(async (...args: unknown[]) => {
-    const callback = typeof args[0] === "function" ? args[0] as (tx: typeof tx) => unknown : args[1] as (tx: typeof tx) => unknown;
+    const callback = typeof args[0] === "function" ? args[0] as (transaction: typeof tx) => unknown : args[1] as (transaction: typeof tx) => unknown;
     return callback(tx);
   }) } as unknown as AnalyticsDatabase;
   return { sql, tx };
@@ -66,8 +66,9 @@ describe("shorts blocker analytics service handler", () => {
     expect(response.status).toBe(200);
     await expect(body(response)).resolves.toEqual({ accepted: 2, inserted: 1 });
     const bulkCall = tx.mock.calls.find(([firstArg]) => !isTemplateCall(firstArg));
-    expect(bulkCall?.[0]).toHaveLength(2);
-    expect(bulkCall?.[0][1]).toMatchObject({ event_name: "element_click", element_id: "support" });
+    const rows = bulkCall?.[0] as unknown[];
+    expect(rows).toHaveLength(2);
+    expect(rows[1]).toMatchObject({ event_name: "element_click", element_id: "support" });
   });
 
   it("rejects unsafe event writes before opening a transaction", async () => {
