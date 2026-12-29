@@ -144,12 +144,9 @@ describe("public home scenarios", () => {
     expect(html).toContain('data-track-cta="youtube_channel"');
     expect(html).toContain('data-track-placement="product_card"');
     expect(html).toContain('aria-label="Kanal ansehen: Komm mit auf Deutsch"');
-    expect(html).toContain("Quiz, tägliche Lernimpulse, persönliches Training, Lernvideos und ein Fachbuch.");
-    expect(html).toContain("Deutsch für Elektriker");
-    expect(html).toContain('href="https://www.amazon.de/dp/B0HBLTQ9SZ"');
-    expect(html).toContain('data-track="amazon-click"');
-    expect(html).toContain('data-track-cta="book_print"');
-    expect(html).toContain('aria-label="Bei Amazon ansehen: Deutsch für Elektriker"');
+    expect(html).toContain("Quiz, tägliche Lernimpulse, persönliches Training, Lernvideos und Fachbücher.");
+    expect(html).toContain('href="/books"');
+    expect(html).toContain('aria-label="Bücher ansehen: Deutsch im Beruf"');
     expect(html).toContain("lg:grid-cols-3");
     for (const label of ["Telegram Quiz Bot", "Telegram-Kanal", "Persönliches Training", "YouTube-Kanal"]) {
       expect(html).not.toContain(">" + label + "<");

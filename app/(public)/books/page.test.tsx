@@ -1,37 +1,45 @@
+import { existsSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import BooksPage, { metadata } from "./page";
 
+const books = [
+  ["installateure", "Deutsch für Installateure", "B0HX8XR6M4", "979-8155621218"],
+  ["lager-und-logistik", "Deutsch für Lager und Logistik", "B0HX8ZY6SZ", "979-8155631590"],
+  ["pflegekraefte", "Deutsch für Pflegekräfte", "B0HY3S3MD5", "979-8157779658"],
+  ["reinigungskraefte", "Deutsch für Reinigungskräfte", "B0HY2TZ5L9", "979-8157801335"],
+  ["elektriker", "Deutsch für Elektriker", "B0HBLTQ9SZ", "979-8188659202"],
+] as const;
+
 describe("books page", () => {
-  it("presents one book with separate print and e-book destinations", () => {
+  it.each(books)("shows %s with its cover and Amazon link", (slug, title, asin, isbn) => {
     const html = renderToStaticMarkup(<BooksPage />);
-
-    expect(html).toContain("Deutsch für Elektriker");
-    expect(html).toContain("Ein Buch, zwei Formate");
-    expect(html).toContain("Printausgabe");
-    expect(html).toContain("Kindle-eBook");
-    const printLink = html.match(
-      /<a[^>]+href="https:\/\/www\.amazon\.de\/dp\/B0HBLTQ9SZ"[^>]*>[\s\S]*?<\/a>/,
-    )?.[0];
-    const ebookLink = html.match(
-      /<a[^>]+href="https:\/\/www\.amazon\.de\/dp\/B0HBLRJB2S"[^>]*>[\s\S]*?<\/a>/,
+    const link = html.match(
+      new RegExp(`<a[^>]+href="https://www\\.amazon\\.de/dp/${asin}"[^>]*>`),
     )?.[0];
 
-    expect(printLink).toContain("Printausgabe bei Amazon ansehen");
-    expect(ebookLink).toContain("Kindle-eBook bei Amazon ansehen");
-    expect(html).toContain('rel="noopener noreferrer"');
-    expect(html).toContain('href="/"');
+    expect(link).toContain(`aria-label="${title}: Taschenbuch bei Amazon`);
+    expect(link).toContain(`data-track-book="${slug}-print"`);
+    expect(link).toContain('rel="noopener noreferrer"');
+    expect(html).toContain(`alt="Buchcover: ${title}"`);
+    expect(html).toContain(`"isbn":"${isbn}"`);
+    expect(existsSync(`public/books/deutsch-fuer-${slug}-cover.jpg`)).toBe(true);
   });
 
-  it("publishes canonical metadata and book structured data", () => {
+  it("offers the Kindle edition only for Elektriker", () => {
+    const html = renderToStaticMarkup(<BooksPage />);
+
+    expect(html.match(/<article/g)).toHaveLength(books.length);
+    expect(html.match(/>Kindle-eBook</g)).toHaveLength(1);
+    expect(html).toContain('href="https://www.amazon.de/dp/B0HBLRJB2S"');
+  });
+
+  it("publishes canonical metadata and is linked from the menu", () => {
     const html = renderToStaticMarkup(<BooksPage />);
 
     expect(metadata.alternates?.canonical).toBe("/books");
-    expect(html).toContain('"@type":"Book"');
-    expect(html).toContain('"numberOfPages":120');
-    expect(html).toContain('"isbn":"979-8188659202"');
-    expect(html).toContain("https://schema.org/Paperback");
-    expect(html).toContain("https://schema.org/EBook");
+    expect(html).toContain('"@type":"ItemList"');
+    expect(html).toContain('href="/books"');
   });
 });

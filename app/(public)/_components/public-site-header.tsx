@@ -21,6 +21,7 @@ type PublicSiteHeaderProps = {
 const publicNavigation = [
   { homeHref: "#projects", siteHref: "/projects", id: "nav_projects", label: "Lernangebote" },
   { homeHref: "#knowledge", siteHref: "/wissen", id: "nav_wissen", label: "Wissen & Tipps" },
+  { homeHref: "/books", siteHref: "/books", id: "nav_books", label: "Bücher" },
   { homeHref: "#unterricht", siteHref: "/contact#lernbegleitung", id: "nav_learning", label: "Lernbegleitung" },
   { homeHref: "/contact", siteHref: "/contact", id: "nav_contact", label: "Kontakt" },
 ];

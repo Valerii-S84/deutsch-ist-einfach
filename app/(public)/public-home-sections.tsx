@@ -3,7 +3,6 @@ import Link from "next/link";
 import { trackAttributes, type UmamiEvent } from "@/lib/umami";
 
 import {
-  PUBLIC_BOOK_AMAZON_URL,
   PUBLIC_SITE_NAME,
   PUBLIC_YOUTUBE_CHANNEL_URL,
   QUIZ_PRODUCT_NAME,
@@ -118,14 +117,12 @@ function getProjectCards(trackedTelegramBotUrl: string): ProductCard[] {
       analyticsEvent: "youtube-click",
     },
     {
-      title: "Deutsch für Elektriker",
-      description: "Fachdeutsch als Taschenbuch und Kindle-eBook.",
-      href: PUBLIC_BOOK_AMAZON_URL,
-      actionLabel: "Bei Amazon ansehen",
-      imageSrc: "/books/deutsch-fuer-elektriker-cover.jpg",
-      imageAlt: "Deutsch für Elektriker Buchcover",
-      analyticsCta: "book_print",
-      analyticsEvent: "amazon-click",
+      title: "Deutsch im Beruf",
+      description: "Visuelle Wörterbücher für fünf Berufe.",
+      href: "/books",
+      actionLabel: "Bücher ansehen",
+      imageSrc: "/books/deutsch-im-beruf.jpg",
+      imageAlt: "Buchcover der Reihe Deutsch im Beruf",
     },
   ];
 }
@@ -342,7 +339,7 @@ export function PublicHomeProductsSection({
           </h2>
         </div>
         <p className="max-w-xl text-sm leading-6 text-slate-300">
-          Quiz, tägliche Lernimpulse, persönliches Training, Lernvideos und ein Fachbuch.
+          Quiz, tägliche Lernimpulse, persönliches Training, Lernvideos und Fachbücher.
         </p>
       </div>
       <div className="mt-6 grid min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-3">

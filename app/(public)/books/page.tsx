@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { trackAttributes } from "@/lib/umami";
 
@@ -8,20 +9,66 @@ import { PUBLIC_BOOK_AMAZON_URL, PUBLIC_SITE_NAME, getSiteUrl } from "@/lib/publ
 
 const EBOOK_URL = "https://www.amazon.de/dp/B0HBLRJB2S";
 
-const BOOK_DESCRIPTION =
-  "Ein visuelles Wörterbuch mit 100 wichtigen Nomen aus dem Berufsalltag von Elektrikerinnen und Elektrikern.";
+type Book = {
+  slug: string;
+  title: string;
+  description: string;
+  isbn: string;
+  printUrl: string;
+  ebookUrl?: string;
+};
+
+const books: Book[] = [
+  {
+    slug: "installateure",
+    title: "Deutsch für Installateure",
+    description: "Rohre, Bad, Heizung, Werkzeug und Kundendienst. Niveau A1\u2060–\u2060B1.",
+    isbn: "979-8155621218",
+    printUrl: "https://www.amazon.de/dp/B0HX8XR6M4",
+  },
+  {
+    slug: "lager-und-logistik",
+    title: "Deutsch für Lager und Logistik",
+    description: "Transport, Regale, Verpackung, Versand und Warenannahme. Niveau A1\u2060–\u2060B1.",
+    isbn: "979-8155631590",
+    printUrl: "https://www.amazon.de/dp/B0HX8ZY6SZ",
+  },
+  {
+    slug: "pflegekraefte",
+    title: "Deutsch für Pflegekräfte",
+    description: "Körperpflege, Essen, Bewegung, Medikamente und Dokumentation. Niveau A2\u2060–\u2060B1.",
+    isbn: "979-8157779658",
+    printUrl: "https://www.amazon.de/dp/B0HY3S3MD5",
+  },
+  {
+    slug: "reinigungskraefte",
+    title: "Deutsch für Reinigungskräfte",
+    description: "Maschinen, Reinigungsmittel, Böden, Glas und Hotel. Niveau A2\u2060–\u2060B1.",
+    isbn: "979-8157801335",
+    printUrl: "https://www.amazon.de/dp/B0HY2TZ5L9",
+  },
+  {
+    slug: "elektriker",
+    title: "Deutsch für Elektriker",
+    description: "Werkzeug, Messgeräte, Leitungen, Schalter und Sicherungen. Niveau A1\u2060–\u2060B1.",
+    isbn: "979-8188659202",
+    printUrl: PUBLIC_BOOK_AMAZON_URL,
+    ebookUrl: EBOOK_URL,
+  },
+];
+
+const PAGE_DESCRIPTION =
+  "Visuelle Wörterbücher von Valerii Serputko für den Beruf: je 100 wichtige Nomen mit Bildern, Artikeln und Beispielsätzen.";
 
 export const metadata: Metadata = {
   title: "Bücher",
-  description:
-    "Deutsch für Elektriker von Valerii Serputko: visuelles Fachwörterbuch als Printausgabe und Kindle-eBook.",
+  description: PAGE_DESCRIPTION,
   alternates: {
     canonical: "/books",
   },
   openGraph: {
     title: `Bücher | ${PUBLIC_SITE_NAME}`,
-    description:
-      "Deutsch für Elektriker als Printausgabe oder Kindle-eBook entdecken.",
+    description: PAGE_DESCRIPTION,
     url: "/books",
   },
 };
@@ -39,30 +86,39 @@ function buildBooksStructuredData() {
       "@id": `${siteUrl}/#website`,
     },
     mainEntity: {
-      "@type": "Book",
-      name: "Deutsch für Elektriker",
-      description: BOOK_DESCRIPTION,
-      inLanguage: "de",
-      numberOfPages: 120,
-      author: {
-        "@type": "Person",
-        name: "Valerii Serputko",
-      },
-      workExample: [
-        {
+      "@type": "ItemList",
+      itemListElement: books.map((book, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        item: {
           "@type": "Book",
-          name: "Deutsch für Elektriker – Printausgabe",
-          bookFormat: "https://schema.org/Paperback",
-          isbn: "979-8188659202",
-          url: PUBLIC_BOOK_AMAZON_URL,
+          name: book.title,
+          description: book.description,
+          image: `${siteUrl}/books/deutsch-fuer-${book.slug}-cover.jpg`,
+          inLanguage: "de",
+          author: {
+            "@type": "Person",
+            name: "Valerii Serputko",
+          },
+          workExample: [
+            {
+              "@type": "Book",
+              bookFormat: "https://schema.org/Paperback",
+              isbn: book.isbn,
+              url: book.printUrl,
+            },
+            ...(book.ebookUrl
+              ? [
+                  {
+                    "@type": "Book",
+                    bookFormat: "https://schema.org/EBook",
+                    url: book.ebookUrl,
+                  },
+                ]
+              : []),
+          ],
         },
-        {
-          "@type": "Book",
-          name: "Deutsch für Elektriker – Kindle-eBook",
-          bookFormat: "https://schema.org/EBook",
-          url: EBOOK_URL,
-        },
-      ],
+      })),
     },
   };
 }
@@ -70,30 +126,12 @@ function buildBooksStructuredData() {
 const bookBenefits = [
   "100 wichtige Nomen aus dem Berufsalltag",
   "Artikel, Pluralform und fünf Beispielsätze zu jedem Wort",
-  "Visuelle Darstellungen zum leichteren Verstehen und Merken",
+  "Bilder zum leichteren Verstehen und Merken",
   "Mehrsprachige Übersetzungshilfe für selbstständiges Lernen",
 ] as const;
 
-const formats = [
-  {
-    title: "Printausgabe",
-    analyticsId: "book_print",
-    eyebrow: "120 Seiten · Taschenbuch",
-    description:
-      "Zum Markieren, Nachschlagen und Lernen ohne Bildschirm.",
-    href: PUBLIC_BOOK_AMAZON_URL,
-    cta: "Printausgabe bei Amazon ansehen",
-  },
-  {
-    title: "Kindle-eBook",
-    analyticsId: "book_ebook",
-    eyebrow: "Digital lesen",
-    description:
-      "Die digitale Ausgabe für Kindle-Geräte und die Kindle-App.",
-    href: EBOOK_URL,
-    cta: "Kindle-eBook bei Amazon ansehen",
-  },
-] as const;
+const BUTTON_CLASS =
+  "inline-flex min-h-11 items-center justify-center rounded-full px-2 py-2.5 sm:px-5 text-center text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950";
 
 export default function BooksPage() {
   return (
@@ -120,103 +158,78 @@ export default function BooksPage() {
             </ol>
           </nav>
 
-          <section className="grid gap-10 py-12 sm:py-16 lg:grid-cols-[minmax(16rem,0.72fr)_minmax(0,1.28fr)] lg:items-center">
-            <div className="mx-auto w-full max-w-sm lg:mx-0" aria-hidden="true">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-r-[30px] rounded-l-lg border border-amber-200/25 bg-[linear-gradient(145deg,#f8d46b_0%,#ffd166_45%,#e5a937_100%)] p-7 text-[#07111f] shadow-[0_32px_90px_rgba(0,0,0,0.45)] before:absolute before:inset-y-0 before:left-0 before:w-3 before:bg-black/15 sm:p-9">
-                <div className="flex h-full flex-col pl-2">
-                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#27364a]">
-                    Visuelles Wörterbuch
-                  </p>
-                  <p className="mt-8 text-4xl font-bold leading-[1.03] sm:text-5xl">
-                    Deutsch für Elektriker
-                  </p>
-                  <div className="my-auto grid grid-cols-3 gap-3 py-8">
-                    {["der", "die", "das"].map((article) => (
-                      <span
-                        key={article}
-                        className="flex aspect-square items-center justify-center rounded-2xl border border-[#07111f]/15 bg-white/35 text-sm font-bold"
-                      >
-                        {article}
-                      </span>
-                    ))}
-                  </div>
-                  <p className="border-t border-[#07111f]/20 pt-4 text-sm font-semibold">
-                    Valerii Serputko
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="min-w-0">
-              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-amber-300">
-                Bücher von Valerii Serputko
-              </p>
-              <h1 className="mt-3 max-w-3xl text-4xl font-semibold leading-tight text-white sm:text-6xl">
-                Deutsch für Elektriker
-              </h1>
-              <p className="mt-5 max-w-3xl text-base leading-8 text-slate-300 sm:text-lg">
-                {BOOK_DESCRIPTION} Jedes Wort wird mit Artikel, Pluralform, praxisnahen
-                Beispielsätzen und einer visuellen Darstellung erklärt.
-              </p>
-              <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-400">
-                Für Elektrikerinnen und Elektriker, Auszubildende sowie alle, die Deutsch für
-                den Beruf lernen möchten.
-              </p>
-
-              <ul className="mt-7 grid gap-3 sm:grid-cols-2">
-                {bookBenefits.map((benefit) => (
-                  <li
-                    key={benefit}
-                    className="flex gap-3 rounded-2xl border border-white/10 bg-white/[0.05] p-4 text-sm leading-6 text-slate-200"
-                  >
-                    <span aria-hidden="true" className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#4DE2C6]" />
-                    <span>{benefit}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+          <section className="py-10 sm:py-14">
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-amber-300">
+              Reihe „Deutsch im Beruf“
+            </p>
+            <h1 className="mt-3 text-4xl font-semibold leading-tight text-white sm:text-6xl">
+              Deutsch für deinen Beruf
+            </h1>
+            <p className="mt-5 max-w-3xl text-base leading-8 text-slate-300 sm:text-lg">
+              Visuelle Wörterbücher von Valerii Serputko. Lerne die Wörter, die du bei der Arbeit
+              wirklich brauchst.
+            </p>
+            <ul className="mt-7 grid gap-3 text-sm leading-6 text-slate-200 sm:grid-cols-2">
+              {bookBenefits.map((benefit) => (
+                <li key={benefit} className="flex gap-3">
+                  <span aria-hidden="true" className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#4DE2C6]" />
+                  <span>{benefit}</span>
+                </li>
+              ))}
+            </ul>
           </section>
 
-          <section aria-labelledby="book-formats-heading" className="py-6 sm:py-8">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <p className="text-sm font-semibold text-[#4DE2C6]">Ein Buch, zwei Formate</p>
-                <h2 id="book-formats-heading" className="mt-2 text-2xl font-semibold text-white sm:text-4xl">
-                  Wähle deine Ausgabe
-                </h2>
-              </div>
-              <p className="max-w-xl text-sm leading-6 text-slate-400">
-                Beide Links führen zur jeweiligen Produktseite bei Amazon. Preise und
-                Verfügbarkeit werden dort aktuell angezeigt.
-              </p>
-            </div>
-
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {formats.map((format) => (
+          <section aria-labelledby="books-heading" className="pb-6 sm:pb-8">
+            <h2 id="books-heading" className="text-2xl font-semibold text-white sm:text-4xl">
+              Wähle dein Buch
+            </h2>
+            <p className="mt-3 text-sm leading-6 text-slate-400">
+              Die Links führen zu Amazon. Dort siehst du den aktuellen Preis.
+            </p>
+            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {books.map((book) => (
                 <article
-                  key={format.title}
-                  className="flex min-w-0 flex-col rounded-[28px] border border-white/10 bg-white/[0.06] p-6 shadow-[0_24px_70px_rgba(2,6,23,0.3)] backdrop-blur-xl sm:p-7"
+                  key={book.slug}
+                  className="flex min-w-0 gap-4 rounded-[28px] border border-white/10 bg-white/[0.06] p-4 shadow-[0_24px_70px_rgba(2,6,23,0.3)] sm:flex-col sm:p-6"
                 >
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-amber-300">
-                    {format.eyebrow}
-                  </p>
-                  <h3 className="mt-3 text-2xl font-semibold text-white">{format.title}</h3>
-                  <p className="mt-3 flex-1 text-sm leading-7 text-slate-300">
-                    {format.description}
-                  </p>
-                  <a
-                    href={format.href}
-                    {...trackAttributes("amazon-click", { book: format.analyticsId === "book_print" ? "print" : "ebook" })}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${format.cta} (öffnet in einem neuen Tab)`}
-                    className="mt-6 inline-flex min-h-11 items-center justify-center rounded-full bg-[#FFD166] px-5 py-2.5 text-center text-sm font-semibold text-[#07111f] transition hover:bg-[#ffe099] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
-                  >
-                    {format.cta}
-                    <span aria-hidden="true" className="ml-2">
-                      ↗
-                    </span>
-                  </a>
+                  <Image
+                    src={`/books/deutsch-fuer-${book.slug}-cover.jpg`}
+                    alt={`Buchcover: ${book.title}`}
+                    width={640}
+                    height={1024}
+                    sizes="(min-width: 640px) 220px, 112px"
+                    className="h-auto w-28 shrink-0 self-start rounded-md shadow-[0_16px_40px_rgba(0,0,0,0.45)] sm:w-[220px] sm:self-center"
+                  />
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <h3 className="break-words text-xl font-semibold leading-tight text-white sm:text-2xl">
+                      {book.title}
+                    </h3>
+                    <p className="mt-2 mb-4 text-sm leading-6 text-slate-300">{book.description}</p>
+                    <div className="mt-auto flex flex-col gap-2">
+                      <a
+                        href={book.printUrl}
+                        {...trackAttributes("amazon-click", { book: `${book.slug}-print` })}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${book.title}: Taschenbuch bei Amazon (öffnet in einem neuen Tab)`}
+                        className={`${BUTTON_CLASS} bg-[#FFD166] text-[#07111f] hover:bg-[#ffe099]`}
+                      >
+                        Taschenbuch bei Amazon
+                      </a>
+                      {book.ebookUrl ? (
+                        <a
+                          href={book.ebookUrl}
+                          {...trackAttributes("amazon-click", { book: `${book.slug}-ebook` })}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`${book.title}: Kindle-eBook bei Amazon (öffnet in einem neuen Tab)`}
+                          className={`${BUTTON_CLASS} border border-white/20 text-white hover:bg-white/10`}
+                        >
+                          Kindle-eBook
+                        </a>
+                      ) : null}
+                    </div>
+                  </div>
                 </article>
               ))}
             </div>
